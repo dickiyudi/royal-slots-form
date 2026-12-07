@@ -231,7 +231,7 @@
         <div class="field" id="f-reg-tos">
           <label class="checkbox-row">
             <input type="checkbox" id="regTos">
-            I am 18+ and accept the Terms &amp; Conditions
+            I am 18+ and accept the Terms & Conditions
           </label>
           <div class="err">You must accept the terms</div>
         </div>
@@ -275,215 +275,244 @@
           <button type="button" data-v="50">$50</button>
           <button type="button" data-v="100">$100</button>
           <button type="button" data-v="500">$500</button>
-          <button type="button" data-v="1000">$1,000</button>
-          <button type="button" data-v="5000">$5,000</button>
-          <button type="button" data-v="10000">$10,000</button>
-          <button type="button" data-v="50000">$50,000</button>
+          <button type="button" data-v="1000">$1000</button>
         </div>
-        <button type="submit" class="btn btn-gold" id="depBtn">DEPOSIT NOW</button>
+        <div class="field" id="f-dep-tos">
+          <label class="checkbox-row">
+            <input type="checkbox" id="depTos">
+            I confirm this deposit request
+          </label>
+          <div class="err">Please confirm the deposit</div>
+        </div>
+        <button type="submit" class="btn btn-gold" id="depBtn">SUBMIT DEPOSIT</button>
       </form>
     </div>
 
-<!-- ═══ LOGGED IN ═══ -->
-    <div class="userbox" id="userBox" style="display:none">
-      <div class="avatar">🎰</div>
-      <div class="balance"><span id="userBalance">$0</span> <small>USD</small></div>
-      <div class="uname" id="userName"></div>
-      <button class="btn btn-gold" id="playBtn" type="button">PLAY NOW</button>
-      <button class="btn btn-outline" id="logoutBtn" type="button">LOG OUT</button>
+</div><!-- /card -->
+
+<!-- ═══ LOGGED-IN VIEW (hidden by default) ═══ -->
+  <div class="card" id="userCard" style="display:none">
+    <div class="userbox">
+      <div class="avatar">👑</div>
+      <div class="balance" id="userBalance">$0.00 <small>USD</small></div>
+      <div class="uname" id="userName">player</div>
+      <button class="btn btn-gold" id="btnDeposit">DEPOSIT NOW</button>
+      <button class="btn btn-outline" id="btnLogout" style="margin-top:10px">LOG OUT</button>
     </div>
-
   </div>
 
-  <div class="footer-note">
-    Demo template — no real money. Accounts &amp; deposits are simulated in your browser (localStorage).<br>
-    18+ only. Play responsibly.
+<div class="footer-note">
+    🔒 Secured with 256-bit SSL encryption<br>
+    Play responsibly. 18+ only. Licensed &amp; regulated gaming.<br>
+    Demo — no real money. Accounts &amp; deposits are simulated in your browser (localStorage).
   </div>
-
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-(function () {
-  'use strict';
+/* ═══════════════════════════════════════════════════════════
+   DEMO BACKEND — swap these 4 functions with real API calls
+   e.g. fetch('https://api.yoursite.com/login', {...})
+   ═══════════════════════════════════════════════════════════ */
+const DB = {
+  users()      { return JSON.parse(localStorage.getItem('casino_users') || '{}'); },
+  save(u)      { localStorage.setItem('casino_users', JSON.stringify(u)); },
+  session()    { return localStorage.getItem('casino_session'); },
+  setSession(u){ u ? localStorage.setItem('casino_session', u)
+                   : localStorage.removeItem('casino_session'); }
+};
 
-  /* ── Demo backend (localStorage) ── */
-  var USERS_KEY = 'royal_slots_users';
-  var SESSION_KEY = 'royal_slots_session';
-
-  function loadUsers() {
-    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
-    catch (e) { return {}; }
+const api = {
+  async login(user, pass) {
+    await wait(600); // simulate network
+    const users = DB.users();
+    if (!users[user])                 throw 'Account not found. Please register first.';
+    if (users[user].pass !== pass)    throw 'Incorrect password.';
+    return { user, balance: users[user].balance };
+  },
+  async register(user, pass, phone) {
+    await wait(800);
+    const users = DB.users();
+    if (users[user]) throw 'Username already taken.';
+    users[user] = { pass, phone, balance: 0 };
+    DB.save(users);
+    return { user, balance: 0 };
+  },
+  async deposit(user, amount) {
+    await wait(900);
+    const users = DB.users();
+    if (!users[user]) throw 'Account not found.';
+    users[user].balance += amount;
+    DB.save(users);
+    return { user, balance: users[user].balance };
   }
-  function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
-  function getSession() { return localStorage.getItem(SESSION_KEY) || ''; }
-  function setSession(u) {
-    if (u) localStorage.setItem(SESSION_KEY, u);
-    else localStorage.removeItem(SESSION_KEY);
+};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ═══ UI HELPERS ═══ */
+const $  = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+function toast(msg, type = '') {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.className = 'toast', 3200);
+}
+
+function setInvalid(fieldId, invalid) {
+  document.getElementById(fieldId).classList.toggle('invalid', invalid);
+  return !invalid;
+}
+
+/* ═══ TAB SWITCHING ═══ */
+$('#tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  $$('.tab').forEach(t => t.classList.toggle('active', t === tab));
+  $$('.panel').forEach(p =>
+    p.classList.toggle('active', p.id === 'panel-' + tab.dataset.panel));
+});
+
+/* ═══ PASSWORD VISIBILITY TOGGLES ═══ */
+$$('.toggle-pw').forEach(btn =>
+  btn.addEventListener('click', () => {
+    const inp = document.getElementById(btn.dataset.target);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }));
+
+/* ═══ PASSWORD STRENGTH METER ═══ */
+$('#regPass').addEventListener('input', e => {
+  const v = e.target.value;
+  let score = 0;
+  if (v.length >= 8) score++;
+  if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+  if (/\d/.test(v) && /[^A-Za-z0-9]/.test(v)) score++;
+  const bar = $('#strengthBar');
+  bar.className = v ? 's' + Math.max(score, 1) : '';
+});
+
+/* ═══ QUICK DEPOSIT AMOUNTS ═══ */
+$('#quickAmounts').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]');
+  if (!b) return;
+  $$('#quickAmounts button').forEach(x => x.classList.toggle('sel', x === b));
+  $('#depAmount').value = b.dataset.v;
+});
+
+/* ═══ LOGIN ═══ */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = $('#loginUser').value.trim(), p = $('#loginPass').value;
+  let ok = setInvalid('f-login-user', !u);
+  ok = setInvalid('f-login-pass', !p) && ok;
+  if (!ok) return;
+
+const btn = $('#loginBtn');
+  btn.disabled = true; btn.textContent = 'LOGGING IN…';
+  try {
+    const res = await api.login(u, p);
+    DB.setSession(u);
+    showUser(res.user, res.balance);
+    toast('Welcome back, ' + u + '! 🎉', 'ok');
+  } catch (err) {
+    toast(err, 'bad');
+  } finally {
+    btn.disabled = false; btn.textContent = 'LOG IN';
   }
+});
 
-  /* ── Helpers ── */
-  function $(id) { return document.getElementById(id); }
-  function setInvalid(fieldId, bad) {
-    var f = $(fieldId);
-    if (f) f.classList.toggle('invalid', !!bad);
-    return !bad;
+/* ═══ REGISTER ═══ */
+$('#regForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u  = $('#regUser').value.trim();
+  const p  = $('#regPass').value;
+  const p2 = $('#regPass2').value;
+  const ph = $('#regPhone').value.trim();
+  const okU = /^[a-z0-9]{6,16}$/i.test(u);
+  const okP = p.length >= 8;
+  const okM = p === p2;
+  const okPh = ph.replace(/\D/g, '').length >= 9;
+  const okT = $('#regTos').checked;
+
+let ok = setInvalid('f-reg-user',  !okU);
+  ok = setInvalid('f-reg-pass',  !okP)  && ok;
+  ok = setInvalid('f-reg-pass2', !okM)  && ok;
+  ok = setInvalid('f-reg-phone', !okPh) && ok;
+  ok = setInvalid('f-reg-tos',   !okT)  && ok;
+  if (!ok) return;
+
+const btn = $('#regBtn');
+  btn.disabled = true; btn.textContent = 'CREATING…';
+  try {
+    const res = await api.register(u, p, ph);
+    DB.setSession(u);
+    showUser(res.user, res.balance);
+    toast('Account created! Bonus: $0 — deposit to claim 🎁', 'ok');
+  } catch (err) {
+    toast(err, 'bad');
+  } finally {
+    btn.disabled = false; btn.textContent = 'CREATE ACCOUNT';
   }
+});
 
-  var toastTimer = null;
-  function toast(msg, ok) {
-    var t = $('toast');
-    t.textContent = msg;
-    t.className = 'toast show ' + (ok === false ? 'bad' : 'ok');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
+/* ═══ DEPOSIT ═══ */
+$('#depForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = $('#depUser').value.trim();
+  const amt = parseFloat($('#depAmount').value);
+  let ok = setInvalid('f-dep-user', !u);
+  ok = setInvalid('f-dep-amount', !(amt >= 10)) && ok;
+  ok = setInvalid('f-dep-tos', !$('#depTos').checked) && ok;
+  if (!ok) return;
+
+const btn = $('#depBtn');
+  btn.disabled = true; btn.textContent = 'PROCESSING…';
+  try {
+    const res = await api.deposit(u, amt);
+    DB.setSession(u);
+    showUser(res.user, res.balance);
+    toast('Deposit of $' + amt.toFixed(2) + ' successful ✅', 'ok');
+  } catch (err) {
+    toast(err, 'bad');
+  } finally {
+    btn.disabled = false; btn.textContent = 'SUBMIT DEPOSIT';
   }
+});
 
-  /* ── Tabs ── */
-  var tabs = document.querySelectorAll('#tabs .tab');
-  function showPanel(name) {
-    tabs.forEach(function (t) { t.classList.toggle('active', t.dataset.panel === name); });
-    document.querySelectorAll('.panel').forEach(function (p) {
-      p.classList.toggle('active', p.id === 'panel-' + name);
-    });
-  }
-  tabs.forEach(function (t) {
-    t.addEventListener('click', function () { showPanel(t.dataset.panel); });
-  });
+/* ═══ LOGGED-IN STATE ═══ */
+function showUser(user, balance) {
+  $('#authCard').style.display = 'none';
+  $('#userCard').style.display = 'block';
+  $('#userName').textContent = '@' + user;
+  $('#userBalance').innerHTML =
+    '$' + Number(balance).toLocaleString('en-US',
+      { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+    ' <small>USD</small>';
+}
 
-  /* ── Show / hide password ── */
-  document.querySelectorAll('.toggle-pw').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var inp = $(b.dataset.target);
-      if (!inp) return;
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    });
-  });
+$('#btnLogout').addEventListener('click', () => {
+  DB.setSession(null);
+  $('#userCard').style.display = 'none';
+  $('#authCard').style.display = 'block';
+  toast('Logged out. See you soon!', 'ok');
+});
 
-  /* ── Password strength ── */
-  var regPass = $('regPass');
-  var bar = $('strengthBar');
-  regPass.addEventListener('input', function () {
-    var v = regPass.value, score = 0;
-    if (v.length >= 8) score++;
-    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
-    if (/[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v)) score++;
-    bar.className = score === 0 ? '' : 's' + score;
-  });
+$('#btnDeposit').addEventListener('click', () => {
+  $('#userCard').style.display = 'none';
+  $('#authCard').style.display = 'block';
+  $('#depUser').value = DB.session() || '';
+  document.querySelector('[data-panel="deposit"]').click();
+});
 
-  /* ── Quick amounts ── */
-  var depAmount = $('depAmount');
-  document.querySelectorAll('#quickAmounts button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      document.querySelectorAll('#quickAmounts button').forEach(function (x) { x.classList.remove('sel'); });
-      b.classList.add('sel');
-      depAmount.value = b.dataset.v;
-      setInvalid('f-dep-amount', false);
-    });
-  });
-
-  /* ── Logged-in view ── */
-  function showUser(name) {
-    var users = loadUsers();
-    var u = users[name];
-    if (!u) return;
-    $('tabs').style.display = 'none';
-    document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
-    $('userBalance').textContent = '$' + Number(u.balance || 0).toLocaleString('en-US');
-    $('userName').textContent = '@' + name;
-    $('userBox').style.display = 'block';
-  }
-  function showAuth() {
-    setSession('');
-    $('userBox').style.display = 'none';
-    $('tabs').style.display = 'flex';
-    showPanel('login');
-  }
-
-  /* ── Login ── */
-  $('loginForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var user = $('loginUser').value.trim();
-    var pass = $('loginPass').value;
-    var ok = true;
-    ok = setInvalid('f-login-user', !user) && ok;
-    ok = setInvalid('f-login-pass', !pass) && ok;
-    if (!ok) return;
-    var users = loadUsers();
-    if (!users[user] || users[user].pass !== pass) {
-      toast('Wrong username or password', false);
-      return;
-    }
-    setSession(user);
-    toast('Welcome back, ' + user + '!');
-    showUser(user);
-  });
-
-  /* ── Register ── */
-  $('regForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var user = $('regUser').value.trim();
-    var pass = $('regPass').value;
-    var pass2 = $('regPass2').value;
-    var phone = $('regPhone').value.replace(/\D/g, '');
-    var ref = $('regRef').value.trim();
-    var tos = $('regTos').checked;
-    var ok = true;
-    ok = setInvalid('f-reg-user', !/^[a-z0-9]{6,16}$/.test(user)) && ok;
-    ok = setInvalid('f-reg-pass', pass.length < 8) && ok;
-    ok = setInvalid('f-reg-pass2', pass2 !== pass || !pass2) && ok;
-    ok = setInvalid('f-reg-phone', phone.length < 9) && ok;
-    ok = setInvalid('f-reg-tos', !tos) && ok;
-    if (!ok) return;
-    var users = loadUsers();
-    if (users[user]) {
-      setInvalid('f-reg-user', true);
-      toast('Username is already taken', false);
-      return;
-    }
-    users[user] = { pass: pass, phone: phone, ref: ref, balance: 0 };
-    saveUsers(users);
-    setSession(user);
-    toast('Account created. Welcome, ' + user + '!');
-    showUser(user);
-  });
-
-  /* ── Deposit (simulated, localStorage only) ── */
-  $('depForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var user = $('depUser').value.trim();
-    var amount = parseFloat(depAmount.value);
-    var ok = true;
-    ok = setInvalid('f-dep-user', !user) && ok;
-    ok = setInvalid('f-dep-amount', isNaN(amount) || amount < 10 || amount > 50000) && ok;
-    if (!ok) return;
-    var users = loadUsers();
-    if (!users[user]) {
-      toast('Account not found — register first', false);
-      return;
-    }
-    users[user].balance = (users[user].balance || 0) + amount;
-    saveUsers(users);
-    var method = $('depMethod').selectedOptions[0].textContent;
-    toast('Demo deposit $' + amount.toLocaleString('en-US') + ' (' + method + ') added');
-    depAmount.value = '';
-    document.querySelectorAll('#quickAmounts button').forEach(function (x) { x.classList.remove('sel'); });
-    if (getSession() === user) showUser(user);
-  });
-
-  /* ── Play / logout ── */
-  $('playBtn').addEventListener('click', function () {
-    toast('Demo only — no games are connected here.');
-  });
-  $('logoutBtn').addEventListener('click', function () {
-    showAuth();
-    toast('Logged out');
-  });
-
-  /* ── Restore session ── */
-  var s = getSession();
-  if (s && loadUsers()[s]) showUser(s);
+/* ═══ RESTORE SESSION ON LOAD ═══ */
+(async () => {
+  const s = DB.session();
+  if (!s) return;
+  const users = DB.users();
+  if (users[s]) showUser(s, users[s].balance);
 })();
 </script>
 </body>

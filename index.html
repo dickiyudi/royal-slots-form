@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ROYAL SLOTS — Login / Register</title>
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --bg2: #151829;
+    --card: #1c2036;
+    --gold: #f5c542;
+    --gold2: #d4a017;
+    --text: #eaeaf2;
+    --muted: #8b8fa8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --radius: 14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #1a1f3a 0%, var(--bg) 60%);
+    min-height: 100vh; color: var(--text);
+    display:flex; align-items:center; justify-content:center; padding:16px;
+  }
+  .app { width:100%; max-width:420px; }
+
+/* ── Header ── */
+  .header { text-align:center; margin-bottom:20px; }
+  .logo {
+    font-size:28px; font-weight:900; letter-spacing:2px;
+    background: linear-gradient(180deg, var(--gold) 0%, var(--gold2) 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .logo span { font-size:14px; display:block; letter-spacing:4px; color:var(--muted); font-weight:400; margin-top:2px; }
+
+/* ── Card ── */
+  .card {
+    background: linear-gradient(160deg, var(--card), var(--bg2));
+    border:1px solid rgba(245,197,66,.18);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+
+/* ── Tabs ── */
+  .tabs { display:flex; background:rgba(0,0,0,.35); border-radius:10px; padding:4px; margin-bottom:20px; }
+  .tab {
+    flex:1; text-align:center; padding:10px 0; font-size:14px; font-weight:700;
+    color:var(--muted); border-radius:8px; cursor:pointer; transition:.25s;
+  }
+  .tab.active {
+    background: linear-gradient(180deg, var(--gold), var(--gold2));
+    color:#1a1400;
+  }
+
+.panel { display:none; animation: fadeIn .3s; }
+  .panel.active { display:block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+
+/* ── Fields ── */
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+  .input-wrap { position:relative; }
+  .input-wrap .icon {
+    position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    font-size:15px; opacity:.55;
+  }
+  input {
+    width:100%; padding:12px 12px 12px 38px;
+    background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.12);
+    border-radius:10px; color:var(--text); font-size:15px; outline:none; transition:.2s;
+  }
+  input:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,197,66,.15); }
+  input::placeholder { color:#5a5e75; }
+  .toggle-pw {
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; padding:4px;
+  }
+  .err { font-size:11px; color:var(--red); margin-top:4px; display:none; }
+  .field.invalid input { border-color:var(--red); }
+  .field.invalid .err { display:block; }
+
+/* ── Strength bar ── */
+  .strength { height:4px; border-radius:2px; background:rgba(255,255,255,.1); margin-top:6px; overflow:hidden; }
+  .strength i { display:block; height:100%; width:0; border-radius:2px; transition:.3s; }
+  .strength i.s1 { width:33%; background:var(--red); }
+  .strength i.s2 { width:66%; background:#eab308; }
+  .strength i.s3 { width:100%; background:var(--green); }
+
+/* ── Deposit quick amounts ── */
+  .amounts { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+  .amounts button {
+    padding:9px 0; border-radius:9px; border:1px solid rgba(255,255,255,.14);
+    background:rgba(0,0,0,.3); color:var(--text); font-weight:700; font-size:13px; cursor:pointer; transition:.2s;
+  }
+  .amounts button.sel { background:linear-gradient(180deg,var(--gold),var(--gold2)); color:#1a1400; border-color:transparent; }
+
+/* ── Buttons ── */
+  .btn {
+    width:100%; padding:13px; border:none; border-radius:10px; cursor:pointer;
+    font-size:15px; font-weight:800; letter-spacing:.5px; transition:.2s; margin-top:6px;
+  }
+  .btn-gold {
+    background:linear-gradient(180deg, var(--gold), var(--gold2));
+    color:#1a1400; box-shadow:0 6px 20px rgba(245,197,66,.25);
+  }
+  .btn-gold:active { transform:scale(.98); }
+  .btn-gold:disabled { opacity:.5; cursor:not-allowed; }
+
+.row-between { display:flex; justify-content:space-between; align-items:center; margin:4px 0 10px; }
+  .link { color:var(--gold); font-size:12px; cursor:pointer; text-decoration:none; }
+  .checkbox-row { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
+  .checkbox-row input { width:auto; padding:0; }
+
+/* ── Toast ── */
+  .toast {
+    position:fixed; top:18px; left:50%; transform:translateX(-50%) translateY(-80px);
+    background:var(--card); border:1px solid rgba(245,197,66,.4); color:var(--text);
+    padding:12px 22px; border-radius:10px; font-size:13px; font-weight:600;
+    transition:.35s cubic-bezier(.2,.9,.3,1.2); z-index:99; box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .toast.ok  { border-color:var(--green); }
+  .toast.bad { border-color:var(--red); }
+
+.footer-note { text-align:center; font-size:11px; color:#555a72; margin-top:16px; line-height:1.6; }
+
+/* Logged-in state */
+  .userbox { text-align:center; }
+  .avatar { font-size:52px; margin-bottom:8px; }
+  .balance {
+    font-size:30px; font-weight:900; color:var(--gold); margin:6px 0 2px;
+  }
+  .balance small { font-size:14px; color:var(--muted); font-weight:400; }
+  .userbox .uname { color:var(--muted); font-size:14px; margin-bottom:18px; }
+  .btn-outline {
+    background:transparent; border:1px solid rgba(255,255,255,.2); color:var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+    <div class="logo">ROYAL SLOTS<span>PREMIUM GAMING</span></div>
+  </div>
+
+<div class="card" id="authCard">
+
+<!-- Tabs -->
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-panel="login">LOGIN</div>
+      <div class="tab" data-panel="register">REGISTER</div>
+      <div class="tab" data-panel="deposit">DEPOSIT</div>
+    </div>
+
+<!-- ═══ LOGIN ═══ -->
+    <div class="panel active" id="panel-login">
+      <form id="loginForm" novalidate>
+        <div class="field" id="f-login-user">
+          <label>Username</label>
+          <div class="input-wrap">
+            <span class="icon">👤</span>
+            <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username">
+          </div>
+          <div class="err">Username is required</div>
+        </div>
+        <div class="field" id="f-login-pass">
+          <label>Password</label>
+          <div class="input-wrap">
+            <span class="icon">🔒</span>
+            <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password">
+            <button type="button" class="toggle-pw" data-target="loginPass">👁</button>
+          </div>
+          <div class="err">Password is required</div>
+        </div>
+        <div class="row-between">
+          <label class="checkbox-row"><input type="checkbox" checked> Remember me</label>
+          <span class="link">Forgot password?</span>
+        </div>
+        <button type="submit" class="btn btn-gold" id="loginBtn">LOG IN</button>
+      </form>
+    </div>
+
+<!-- ═══ REGISTER ═══ -->
+    <div class="panel" id="panel-register">
+      <form id="regForm" novalidate>
+        <div class="field" id="f-reg-user">
+          <label>Username <small>(6–16 chars, a-z 0-9)</small></label>
+          <div class="input-wrap">
+            <span class="icon">👤</span>
+            <input type="text" id="regUser" placeholder="Choose username">
+          </div>
+          <div class="err">6–16 characters, letters and numbers only</div>
+        </div>
+        <div class="field" id="f-reg-pass">
+          <label>Password <small>(min 8 chars)</small></label>
+          <div class="input-wrap">
+            <span class="icon">🔒</span>
+            <input type="password" id="regPass" placeholder="Create password">
+            <button type="button" class="toggle-pw" data-target="regPass">👁</button>
+          </div>
+          <div class="strength"><i id="strengthBar"></i></div>
+          <div class="err">Minimum 8 characters</div>
+        </div>
+        <div class="field" id="f-reg-pass2">
+          <label>Confirm password</label>
+          <div class="input-wrap">
+            <span class="icon">🔒</span>
+            <input type="password" id="regPass2" placeholder="Repeat password">
+          </div>
+          <div class="err">Passwords do not match</div>
+        </div>
+        <div class="field" id="f-reg-phone">
+          <label>Phone number</label>
+          <div class="input-wrap">
+            <span class="icon">📱</span>
+            <input type="tel" id="regPhone" placeholder="+84 9xx xxx xxx">
+          </div>
+          <div class="err">Enter a valid phone number (min 9 digits)</div>
+        </div>
+        <div class="field">
+          <label>Referral code <small>(optional)</small></label>
+          <div class="input-wrap">
+            <span class="icon">🎟️</span>
+            <input type="text" id="regRef" placeholder="Referral / agent code">
+          </div>
+        </div>
+        <div class="field" id="f-reg-tos">
+          <label class="checkbox-row">
+            <input type="checkbox" id="regTos">
+            I am 18+ and accept the Terms &amp; Conditions
+          </label>
+          <div class="err">You must accept the terms</div>
+        </div>
+        <button type="submit" class="btn btn-gold" id="regBtn">CREATE ACCOUNT</button>
+      </form>
+    </div>
+
+<!-- ═══ DEPOSIT ═══ -->
+    <div class="panel" id="panel-deposit">
+      <form id="depForm" novalidate>
+        <div class="field" id="f-dep-user">
+          <label>Username</label>
+          <div class="input-wrap">
+            <span class="icon">👤</span>
+            <input type="text" id="depUser" placeholder="Your account username">
+          </div>
+          <div class="err">Username is required</div>
+        </div>
+        <div class="field">
+          <label>Payment method</label>
+          <div class="input-wrap">
+            <span class="icon">🏦</span>
+            <select id="depMethod" style="width:100%;padding:12px 12px 12px 38px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:var(--text);font-size:15px;outline:none;">
+              <option value="bank">Bank Transfer</option>
+              <option value="momo">MoMo / E-Wallet</option>
+              <option value="usdt">USDT (TRC20)</option>
+              <option value="card">Credit Card</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="f-dep-amount">
+          <label>Amount (USD)</label>
+          <div class="input-wrap">
+            <span class="icon">💰</span>
+            <input type="number" id="depAmount" placeholder="Min 10 – Max 50,000" min="10">
+          </div>
+          <div class="err">Minimum deposit is $10</div>
+        </div>
+        <div class="amounts" id="quickAmounts">
+          <button type="button" data-v="10">$10</button>
+          <button type="button" data-v="50">$50</button>
+          <button type="button" data-v="100">$100</button>
+          <button type="button" data-v="500">$500</button>
+          <button type="button" data-v="1000">$1,000</button>
+          <button type="button" data-v="5000">$5,000</button>
+          <button type="button" data-v="10000">$10,000</button>
+          <button type="button" data-v="50000">$50,000</button>
+        </div>
+        <button type="submit" class="btn btn-gold" id="depBtn">DEPOSIT NOW</button>
+      </form>
+    </div>
+
+<!-- ═══ LOGGED IN ═══ -->
+    <div class="userbox" id="userBox" style="display:none">
+      <div class="avatar">🎰</div>
+      <div class="balance"><span id="userBalance">$0</span> <small>USD</small></div>
+      <div class="uname" id="userName"></div>
+      <button class="btn btn-gold" id="playBtn" type="button">PLAY NOW</button>
+      <button class="btn btn-outline" id="logoutBtn" type="button">LOG OUT</button>
+    </div>
+
+  </div>
+
+  <div class="footer-note">
+    Demo template — no real money. Accounts &amp; deposits are simulated in your browser (localStorage).<br>
+    18+ only. Play responsibly.
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Demo backend (localStorage) ── */
+  var USERS_KEY = 'royal_slots_users';
+  var SESSION_KEY = 'royal_slots_session';
+
+  function loadUsers() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+  function getSession() { return localStorage.getItem(SESSION_KEY) || ''; }
+  function setSession(u) {
+    if (u) localStorage.setItem(SESSION_KEY, u);
+    else localStorage.removeItem(SESSION_KEY);
+  }
+
+  /* ── Helpers ── */
+  function $(id) { return document.getElementById(id); }
+  function setInvalid(fieldId, bad) {
+    var f = $(fieldId);
+    if (f) f.classList.toggle('invalid', !!bad);
+    return !bad;
+  }
+
+  var toastTimer = null;
+  function toast(msg, ok) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (ok === false ? 'bad' : 'ok');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
+  }
+
+  /* ── Tabs ── */
+  var tabs = document.querySelectorAll('#tabs .tab');
+  function showPanel(name) {
+    tabs.forEach(function (t) { t.classList.toggle('active', t.dataset.panel === name); });
+    document.querySelectorAll('.panel').forEach(function (p) {
+      p.classList.toggle('active', p.id === 'panel-' + name);
+    });
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { showPanel(t.dataset.panel); });
+  });
+
+  /* ── Show / hide password ── */
+  document.querySelectorAll('.toggle-pw').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var inp = $(b.dataset.target);
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+  });
+
+  /* ── Password strength ── */
+  var regPass = $('regPass');
+  var bar = $('strengthBar');
+  regPass.addEventListener('input', function () {
+    var v = regPass.value, score = 0;
+    if (v.length >= 8) score++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+    if (/[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v)) score++;
+    bar.className = score === 0 ? '' : 's' + score;
+  });
+
+  /* ── Quick amounts ── */
+  var depAmount = $('depAmount');
+  document.querySelectorAll('#quickAmounts button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#quickAmounts button').forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel');
+      depAmount.value = b.dataset.v;
+      setInvalid('f-dep-amount', false);
+    });
+  });
+
+  /* ── Logged-in view ── */
+  function showUser(name) {
+    var users = loadUsers();
+    var u = users[name];
+    if (!u) return;
+    $('tabs').style.display = 'none';
+    document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+    $('userBalance').textContent = '$' + Number(u.balance || 0).toLocaleString('en-US');
+    $('userName').textContent = '@' + name;
+    $('userBox').style.display = 'block';
+  }
+  function showAuth() {
+    setSession('');
+    $('userBox').style.display = 'none';
+    $('tabs').style.display = 'flex';
+    showPanel('login');
+  }
+
+  /* ── Login ── */
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var user = $('loginUser').value.trim();
+    var pass = $('loginPass').value;
+    var ok = true;
+    ok = setInvalid('f-login-user', !user) && ok;
+    ok = setInvalid('f-login-pass', !pass) && ok;
+    if (!ok) return;
+    var users = loadUsers();
+    if (!users[user] || users[user].pass !== pass) {
+      toast('Wrong username or password', false);
+      return;
+    }
+    setSession(user);
+    toast('Welcome back, ' + user + '!');
+    showUser(user);
+  });
+
+  /* ── Register ── */
+  $('regForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var user = $('regUser').value.trim();
+    var pass = $('regPass').value;
+    var pass2 = $('regPass2').value;
+    var phone = $('regPhone').value.replace(/\D/g, '');
+    var ref = $('regRef').value.trim();
+    var tos = $('regTos').checked;
+    var ok = true;
+    ok = setInvalid('f-reg-user', !/^[a-z0-9]{6,16}$/.test(user)) && ok;
+    ok = setInvalid('f-reg-pass', pass.length < 8) && ok;
+    ok = setInvalid('f-reg-pass2', pass2 !== pass || !pass2) && ok;
+    ok = setInvalid('f-reg-phone', phone.length < 9) && ok;
+    ok = setInvalid('f-reg-tos', !tos) && ok;
+    if (!ok) return;
+    var users = loadUsers();
+    if (users[user]) {
+      setInvalid('f-reg-user', true);
+      toast('Username is already taken', false);
+      return;
+    }
+    users[user] = { pass: pass, phone: phone, ref: ref, balance: 0 };
+    saveUsers(users);
+    setSession(user);
+    toast('Account created. Welcome, ' + user + '!');
+    showUser(user);
+  });
+
+  /* ── Deposit (simulated, localStorage only) ── */
+  $('depForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var user = $('depUser').value.trim();
+    var amount = parseFloat(depAmount.value);
+    var ok = true;
+    ok = setInvalid('f-dep-user', !user) && ok;
+    ok = setInvalid('f-dep-amount', isNaN(amount) || amount < 10 || amount > 50000) && ok;
+    if (!ok) return;
+    var users = loadUsers();
+    if (!users[user]) {
+      toast('Account not found — register first', false);
+      return;
+    }
+    users[user].balance = (users[user].balance || 0) + amount;
+    saveUsers(users);
+    var method = $('depMethod').selectedOptions[0].textContent;
+    toast('Demo deposit $' + amount.toLocaleString('en-US') + ' (' + method + ') added');
+    depAmount.value = '';
+    document.querySelectorAll('#quickAmounts button').forEach(function (x) { x.classList.remove('sel'); });
+    if (getSession() === user) showUser(user);
+  });
+
+  /* ── Play / logout ── */
+  $('playBtn').addEventListener('click', function () {
+    toast('Demo only — no games are connected here.');
+  });
+  $('logoutBtn').addEventListener('click', function () {
+    showAuth();
+    toast('Logged out');
+  });
+
+  /* ── Restore session ── */
+  var s = getSession();
+  if (s && loadUsers()[s]) showUser(s);
+})();
+</script>
+</body>
+</html>
